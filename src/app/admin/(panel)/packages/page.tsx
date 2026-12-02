@@ -1,40 +1,41 @@
-import { Star, Check } from "lucide-react";
+import { Star, Trash2 } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/dal";
-import { setHighlightedPackage } from "@/lib/actions/packages";
-import PackagePriceForm from "@/components/admin/PackagePriceForm";
-import PackageEnglishForm from "@/components/admin/PackageEnglishForm";
+import { deletePackage, setHighlightedPackage } from "@/lib/actions/packages";
+import PackageForm from "@/components/admin/PackageForm";
 import { cn } from "@/lib/cn";
 
-export default async function AdminPackagesPage() {
+export default async function AdminPackagesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ added?: string; deleted?: string; error?: string }>;
+}) {
   await requireAdmin();
+  const { added, deleted, error } = await searchParams;
 
   const packages = await prisma.package.findMany({
-    orderBy: { priceToman: "asc" },
+    orderBy: [{ priceToman: "asc" }, { createdAt: "asc" }],
   });
-
-  if (packages.length === 0) {
-    return (
-      <p className="rounded-3xl border border-red-100 bg-white p-8 text-center text-sm text-ink-500">
-        هنوز پلنی ثبت نشده است. پلن‌ها با <code>npx prisma db seed</code> ساخته
-        می‌شوند.
-      </p>
-    );
-  }
 
   return (
     <div className="flex flex-col gap-4">
       <div className="rounded-3xl border border-red-100 bg-white p-6">
-        <h2 className="text-base font-bold text-ink-900">قیمت پلن‌ها</h2>
+        <h2 className="text-base font-bold text-ink-900">پلن‌ها</h2>
         <p className="mt-1 text-sm leading-7 text-ink-500">
-          قیمت هر پلن را همین‌جا عوض کن؛ بلافاصله روی سایت اعمال می‌شود و نیازی به
-          انتشار دوباره نیست. مبلغ را به تومان بنویس — جداکننده‌ها مهم نیستند.
+          هر پلن را کامل ویرایش کن (عنوان، توضیحات، مدت، ویژگی‌ها، قیمت و نسخه‌ی
+          انگلیسی) یا پلن تازه اضافه کن. تغییرات بلافاصله روی سایت اعمال می‌شود.
         </p>
+        {added && <p className="mt-3 text-sm font-semibold text-green-700">پلن تازه اضافه شد.</p>}
+        {deleted && <p className="mt-3 text-sm font-semibold text-green-700">پلن حذف شد.</p>}
+        {error === "has-orders" && (
+          <p className="mt-3 text-sm font-semibold text-red-700">
+            این پلن لینک پرداخت دارد و حذف نمی‌شود؛ به‌جای حذف، عنوان یا قیمتش را
+            عوض کن.
+          </p>
+        )}
       </div>
 
       {packages.map((pkg) => {
-        const features: string[] = JSON.parse(pkg.features);
-
         return (
           <article
             key={pkg.id}
@@ -71,35 +72,29 @@ export default async function AdminPackagesPage() {
               </form>
             </div>
 
-            <p className="text-sm leading-7 text-ink-500">{pkg.description}</p>
+            <PackageForm plan={pkg} />
 
-            <ul className="flex flex-col gap-1.5">
-              {features.map((feature) => (
-                <li
-                  key={feature}
-                  className="flex items-center gap-2 text-sm text-ink-500"
-                >
-                  <Check className="h-3.5 w-3.5 shrink-0 text-red-500" />
-                  {feature}
-                </li>
-              ))}
-            </ul>
-
-            <div className="border-t border-red-100 pt-4">
-              <PackagePriceForm id={pkg.id} priceToman={pkg.priceToman} />
-            </div>
-
-            <div className="border-t border-red-100 pt-4">
-              <PackageEnglishForm
-                id={pkg.id}
-                titleEn={pkg.titleEn}
-                periodLabelEn={pkg.periodLabelEn}
-                featuresEn={pkg.featuresEn}
-              />
-            </div>
+            <form
+              action={deletePackage}
+              className="border-t border-red-100 pt-4"
+            >
+              <input type="hidden" name="id" value={pkg.id} />
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 text-xs font-semibold text-red-700 hover:underline"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                حذف این پلن
+              </button>
+            </form>
           </article>
         );
       })}
+
+      <section className="rounded-3xl border border-dashed border-red-300 bg-white p-6">
+        <h2 className="mb-4 text-base font-bold text-ink-900">پلن جدید</h2>
+        <PackageForm key={added ?? "new"} />
+      </section>
     </div>
   );
 }

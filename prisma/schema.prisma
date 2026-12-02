@@ -121,6 +121,7 @@ model Package {
   // text above, so the coach can translate plan by plan. `featuresEn` is a JSON-encoded
   // string array like `features`; "[]" means "not translated".
   titleEn       String   @default("")
+  descriptionEn String   @default("")
   periodLabelEn String   @default("")
   featuresEn    String   @default("[]")
   type          String   @default("ONLINE")

@@ -1,0 +1,1 @@
+ALTER TABLE "Package" ADD COLUMN "descriptionEn" TEXT NOT NULL DEFAULT '';

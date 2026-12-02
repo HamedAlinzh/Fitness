@@ -34,6 +34,9 @@ export default async function PricingCard({ plan: raw }: { plan: PackageData }) 
       )}
       <div>
         <h3 className="text-lg font-bold text-ink-900">{plan.title}</h3>
+        {plan.description && (
+          <p className="mt-2 text-sm leading-7 text-ink-500">{plan.description}</p>
+        )}
         <div className="mt-4 flex flex-wrap items-baseline gap-x-2">
           <span className="text-4xl font-black tracking-tight text-ink-900">
             {plan.priceToman.toLocaleString(lang === "fa" ? "fa-IR" : "en-US")}

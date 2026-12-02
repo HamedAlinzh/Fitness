@@ -7,11 +7,13 @@ import type { Locale } from "@/i18n/config";
 export type PackageData = {
   id: string;
   title: string;
+  description: string;
   priceToman: number;
   periodLabel: string;
   features: string;
   highlighted: boolean;
   titleEn: string;
+  descriptionEn: string;
   periodLabelEn: string;
   featuresEn: string;
 };
@@ -19,13 +21,15 @@ export type PackageData = {
 export type LocalizedPackage = {
   id: string;
   title: string;
+  description: string;
   priceToman: number;
   periodLabel: string;
   features: string[];
   highlighted: boolean;
 };
 
-export const PACKAGE_EN_LIMITS = {
+/** Length caps for every text field of a plan, in both languages. */
+export const PACKAGE_LIMITS = {
   title: 120,
   description: 600,
   periodLabel: 60,
@@ -59,6 +63,7 @@ export function localizePackage(
     return {
       id: plan.id,
       title: plan.title,
+      description: plan.description,
       priceToman: plan.priceToman,
       periodLabel: plan.periodLabel,
       features: persianFeatures,
@@ -70,6 +75,7 @@ export function localizePackage(
   return {
     id: plan.id,
     title: plan.titleEn.trim() || plan.title,
+    description: plan.descriptionEn.trim() || plan.description,
     priceToman: plan.priceToman,
     periodLabel: plan.periodLabelEn.trim() || plan.periodLabel,
     features: englishFeatures.length > 0 ? englishFeatures : persianFeatures,
